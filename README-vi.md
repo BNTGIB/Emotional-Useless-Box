@@ -4,7 +4,7 @@
  
 Một chiếc Useless Box có tính cách. Bạn bật công tắc, hộp sẽ tắt lại, nhưng bạn chọc càng nhiều thì nó càng nổi cáu.
  
-![Demo](Useless-Box\Doc\Demo.gif)
+![Demo](Useless-Box/Doc/Demo.gif)
  
 Mình làm nó hồi năm nhất đại học, với Arduino Nano, hai servo nhỏ và vỏ hộp cắt từ Formex 3 mm. Nắp hộp có servo riêng nên có thể đóng sầm hoặc hé ra nhìn bạn, và một bảng con trỏ hàm chứa các "tính cách" khác nhau của nó.
  
