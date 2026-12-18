@@ -1,99 +1,133 @@
 # The Emotional Useless Box
-A Useless Box with diverse "personalities", driven by an array of function pointers.
+ 
+**English** | [Tiếng Việt](README.vi.md)
+ 
+A Useless Box with moods. Flip the switch and the box flips it back, but the harder you pester it, the angrier it gets.
+ 
 ![Demo](Doc/Demo.gif)
-
-## Introduction
-The Useless Box DIY project features a push-pull linkage mechanism enabling an active lid slam, combined with randomized behavioral scripts to express various emotional states (Normal, Angry, Shy, etc.).
-
+ 
+This was built in my first year at university with an Arduino Nano, two micro servos and a case cut from 3 mm Formex. A lid driven by its own servo lets the box slam shut or peek out at you, and a table of function pointers holds its different "personalities".
+ 
 ## Features
-- Active lid mechanism powered by an independent servo.
-- RGB LED indicator for emotional states.
-- Randomized emotional state system.
-
-## Hardware Requirements
-- 1x Microcontroller (Arduino NANO).
-- 2x Micro Servo SG90.
-- 1x MTS 2-Way Toggle Switch.
-- 1x 18650 Battery + TP4056 Charging Module.
-- 1x Mini Boost Converter (for Arduino).
-- Case Material: 3mm Formex.
-
-## Mechanical Blueprint
-![Case Blueprint](Doc/Formex_layout.png)
-
-## Installation
-1. Clone this repository to your local machine.
-2. Open the `.ino` file using Arduino IDE.
-3. Ensure the `Servo.h` library is installed (built-in with the IDE).
-4. Upload the code to the board.
-
-## Roadmap (TODO)
-- [x] Design Formex case dimensions.
-- [x] Measure, cut Formex, and assemble the case.
-- [x] Hardware processing: wiring and soldering components.
-- [x] Mount hardware components into the case and test basic functions.
-- [x] Write and test the core source code for the project.
-- [x] Finalize the array of function pointers for behavioral scripts.
-
-## Hardware Setup & Troubleshooting
-
-During the physical assembly process (Formex cutting, soldering, wiring), the project encountered several physical issues which were resolved using the following "hotfix" techniques:
-
-### 1. Material & Aesthetics: Structural Weakness
-* **Issue:** When cutting the Formex based on the initial design, the 120x100mm base made of 3mm Formex proved too flimsy. The same applied to the front/back panels and the lid section where hardware components are mounted.
-* **Solution:** Reinforced the weak areas by gluing an additional Formex layer, increasing the thickness to 6mm. Modified the case design to be wider, allowing the side panels to overlap and hide the base cut lines for a cleaner aesthetic.
-
-### 2. Mechanical: Toggle Switch Anti-Rotation on Formex
-* **Issue:** Formex has a soft, porous surface. Tightening the nut alone allows the switch to rotate during continuous use.
-* **Solution:** Applied a reverse assembly order: `Toothed Washer`  -> `Keyed Washer` (teeth facing upwards). Upon tightening the nut, the keyed washer's sharp teeth bite and sink deeply into the Formex, creating a perfect anti-rotation lock.
-
-### 3. Circuit Salvage (Hardware Bypass): Torn TP4056 Pad
-* **Issue:** Due to poor initial soldering, the `OUT-` copper pad on the TP4056 module was completely ripped off.
-* **Solution:** Traced the copper line connected to `OUT-`, used a sharp tool to gently scrape off the blue solder mask along that trace to expose the shiny copper underneath, and soldered the wire directly to that exposed area. Applied UHU glue over the joint (Strain Relief technique) to lock the wire to the PCB and prevent physical pulling from ripping the IC pins.
-
-### 4. Firmware: `not in sync: resp=0x00` Error
-* **Issue:** Arduino IDE failed to communicate with the chip during upload.
-* **Solution:** The Nano board uses a legacy bootloader. Fixed by selecting `Tools > Processor > ATmega328P (Old Bootloader)`.
-
-### 5. Logic Inversion: Software Fixing Hardware
-* **Issue:** Soldered the wire to the top terminal instead of the bottom terminal of the toggle switch, resulting in inverted physical logic (Switch UP = Open circuit, Switch DOWN = Closed circuit).
-* **Solution:** Utilized the internal `INPUT_PULLUP` resistor and inverted the logic in the code. Open circuit = `HIGH` (Box Active), Closed circuit = `LOW` (Box Sleep). Avoided the need to desolder physically.
-
----
-
-## [Hardware Test Code](Hardware_Test/Hardware_Test.ino)
-
-## Project Structure & Modularization
-The project follows a modular architecture by splitting the source code into `3 main tabs` (files) within the Arduino IDE. This approach simplifies logic management by decoupling hardware configurations from behavioral scripts.
-
-| Tab / File       | Role | Key Functions                                                                                                                        |
-| :--------------- | :------------: | :------------------------------------------------------------------------------------------------------------------------------------- |
-| `UselessBox.ino` |  **Director**  | Manages the main flow (setup & loop), global variables, and coordinates behaviors using a Function Pointer Array.                      |
-| `Hardware.ino`   | **Backstage**  | Low-level hardware abstraction, including RGB LED control, Switch state reading, and Servo positioning.                                |
-| `Animations.ino` |   **Actor**    | A collection of "emotional" scripts (Angry, Shy, Troll, Normal...). Each function represents a unique personality trait of the device. |
-
-### Why Modularize?
-- Scalability: To add a new behavior (e.g., actionCrazy), I only need to define a new function in the Animations tab without cluttering the core logic or hardware drivers.
-
-- Educational Value: This structure provides hands-on experience with Variable Scope management (Global vs. Local) and file linking within the C/C++ environment.
-
-- Clean Code: Keeps the primary file concise, readable, and focused on high-level decision-making.
-
-## Core Logic & Features
-The central program of the device is referred to as the "Box".
-
-### 1. The Emotion Engine (Stress Mechanism)
-Unlike standard Useless Boxes that play random sequences, this box tracks user behavior. 
-- The Box utilizes a `stressLevel` variable (ranging from 0 to 10), which increases if the switch is toggled again within 5 seconds of the previous interaction.
-- If left undisturbed, the Box will "calm down," gradually decreasing its stressLevel
-
-### 2. Dynamic Action Selection
-An array contains multiple function pointers, each representing a specific toggle action with unique characteristics and reaction intensities (e.g., Normal, Angry). The `loop()` function selects the array index—and thus the reaction—based on the current `stressLevel`.
-- Low stress: Triggers basic, slow animations.
-- High Stress: Triggers reactions that are stronger, faster, multi-step, and more erratic.
-- **"The Velvet Glove":** There is a 10% chance for the BOX to perform a "gentle" action even when at High Stress. This mimics the unpredictable nature of human emotions.
-- **"The Death Stare":** If the Box is at a medium stress level `(stressLevel >= 5)`, there is a `33%` chance it will pop the lid open after toggling the switch to **"glare"** at or **"threaten"** the user. This acts as a warning through the `Watch_Out_For_Me()` function.
-### 3. Smooth Hardware Abstraction
-To make the servo movements appear more natural, two wrapper functions were added: `finger(val, speed)` and `cover(val, speed)`.
-- Instead of simply snapping to the target angle, these functions calculate the current position using `.read()` and use a `for` loop to rotate steadily toward the destination.
-- The rotation speed is adjustable via the `speed` parameter, allowing for precise control over the movement's positioning and pace
+ 
+- Eight behaviours, four calm and four angry, stored in an array of function pointers.
+- A stress level that rises when you flip the switch repeatedly and falls when you leave it alone.
+- An RGB LED shows the mood: green while asleep, yellow when calm, red when angry.
+- The lid has its own servo, so it can slam, hover or creep open.
+- Runs on a rechargeable 18650 cell.
+ 
+## Behaviours
+ 
+| Action | What it does |
+| --- | --- |
+| `Normal0` | Lid opens, short pause, finger flips the switch. |
+| `Normal1` | Same, but waits a full second first. |
+| `Normal2` | Lid opens slowly, then the finger moves out slowly. |
+| `Normal3` | Lid opens, waits 2 s, the finger hovers at the switch, then flips it. |
+| `Angry0` | Waits a second, slams the lid 3–6 times, then opens and the finger flips the switch. |
+| `Angry1` | Flips the switch, then the finger twitches angrily 3–5 times. |
+| `Angry2` | Opens slowly, turns red, then flips the switch. |
+| `Angry3` | Slams, flips, goes back to sleep, then returns a second later, flips again and twitches the finger. |
+| `Watch_Out_For_Me` | After the box has gone back to sleep: lid opens a crack, stays there for 2 s to glare at you, then closes slowly. |
+ 
+## Hardware
+ 
+| Part | Role |
+| --- | --- |
+| Arduino Nano | Microcontroller |
+| 2× Micro Servo SG90 | Finger (D9) and lid (D10) |
+| 2x Electrolytic Capcitor | Connect to power lines of servo, prevent voltage drops that could cause the Arduino to reset |
+| MTS 2-way toggle switch | The switch to flip (D2, `INPUT_PULLUP`) |
+| RGB LED | Mood indicator (R / G / B on D3 / D5 / D6) |
+| 18650 cell + TP4056 module | Battery and charging |
+| Mini boost converter | Steps the battery up to 5 V |
+| 3 mm Formex | Case |
+ 
+### Case
+ 
+![Case blueprint](Doc/Formex_layout.png)
+ 
+## How it works
+ 
+```mermaid
+flowchart LR
+    SW[Switch flipped] --> S[updateStress]
+    S --> P[Pick an action by stress level]
+    P --> A[Run the action]
+    A --> Z[sleep: finger and lid back, LED green]
+    Z -- "stress 5+, 1 in 3" --> D[Watch_Out_For_Me]
+    D --> SW
+    Z --> SW
+```
+ 
+### Stress
+ 
+- If the switch is flipped again within 5 seconds after the box finished its previous routine, stress goes up: by 1 or 2 if it was under 3 seconds, otherwise by 1.
+- After a longer pause, stress drops by 1 for every 2 seconds of rest. This is worked out at the next flip.
+- Stress is kept between 0 and 10.
+ 
+### Choosing an action
+ 
+The action array is ordered from calm to angry. At each stress level the box picks randomly from a window of that array, and the window slides towards the angry end as stress rises:
+ 
+| Stress | Possible actions |
+| --- | --- |
+| 0–1 | `Normal0` – `Normal3` |
+| 2 | `Normal1` – `Normal3` |
+| 3 | `Normal1` – `Angry0` |
+| 4 | `Normal2` – `Angry0` |
+| 5 | `Normal2` – `Angry1` |
+| 6–7 | `Normal3` – `Angry1` |
+| 8–9 | `Angry0` – `Angry2` |
+| 10 | `Angry1` – `Angry3` |
+ 
+- **The Velvet Glove:** at stress 9 or more there is a 10 % chance that the box picks one of the gentle actions (`Normal0` – `Normal2`) instead, so it stays unpredictable.
+- **The Death Stare:** from stress 5 upwards, after the box has flipped the switch and gone back to sleep, there is a one in three chance it opens the lid a crack and glares at you (`Watch_Out_For_Me`).
+ 
+### Smooth servo movement
+ 
+`finger(val, speed)` and `cover(val, speed)` do not jump to the target angle. They read the current angle and step towards it in a loop, so `speed` sets how fast the servo moves.
+ 
+### Code layout
+ 
+The sketch is split into three tabs so hardware details stay out of the behaviour code:
+ 
+| File | Role |
+| --- | --- |
+| `UselessBox.ino` | `setup()` and `loop()`, global variables, and the function-pointer array. |
+| `HardWare.ino` | LED and servo helpers: `setRGB`, `finger`, `cover`, `sleep`, and the angry motions. |
+| `Action.ino` | The emotional actions and `Watch_Out_For_Me`. |
+ 
+To add a new mood, I write one function in `Action.ino` and add it to the array.
+ 
+## Getting started
+ 
+1. Clone this repository.
+2. Open the sketch folder in the Arduino IDE (`UselessBox.ino`, `HardWare.ino` and `Action.ino` open together).
+3. Select *Arduino Nano* as the board. If the upload fails with `not in sync: resp=0x00`, set `Tools > Processor > ATmega328P (Old Bootloader)`.
+4. Upload. `Servo.h` is built into the IDE.
+ 
+### Hardware test
+ 
+[`Hardware_Test.ino`](Hardware_Test/Hardware_Test.ino) is the whole sketch in one file. Its `loop()` plays only `Normal3`, and the stress code is commented out. I used it to check wiring and servo angles before adding the moods. It is an earlier snapshot, so some values (for example the finger's `Touch` angle) differ from the main sketch.
+ 
+The switch logic is inverted by wiring: switch **up** = open circuit = `HIGH` = box active, switch **down** = closed = `LOW` = box asleep.
+ 
+## Problems I ran into
+ 
+**The base was too flimsy.** The 120×100 mm base in 3 mm Formex bent too easily, and so did the front, back and lid. I glued a second layer to make them 6 mm and widened the design so the side panels overlap and hide the cut lines.
+ 
+**The toggle switch kept rotating.** Formex is soft, so tightening the nut alone is not enough. I stacked the washers as toothed washer, then keyed washer with the teeth facing up. When the nut is tightened, the teeth bite into the Formex and stop the switch from turning.
+ 
+**I tore a pad off the TP4056.** Because of poor soldering, the `OUT−` pad came off. I scraped the solder mask from the copper trace that leads to it, soldered the wire onto the exposed copper, and covered the joint with UHU glue so that pulling the wire would not rip the board.
+ 
+**The upload failed with `not in sync: resp=0x00`.** My Nano has the old bootloader. Selecting `ATmega328P (Old Bootloader)` fixed it.
+ 
+**I wired the switch to the wrong terminal.** The logic came out inverted, so instead of desoldering I used `INPUT_PULLUP` and flipped the logic in code: open = `HIGH` = active, closed = `LOW` = asleep.
+ 
+## Limitations and next steps
+ 
+- Actions use `delay()`, so the switch is not read while an action is playing. Rewriting them as a state machine based on `millis()` would let the box react mid-animation.
+- Stress changes only when the switch is flipped. It does not decay while the box sits idle.
+- Possible to develop many new behaviors.
+ 
