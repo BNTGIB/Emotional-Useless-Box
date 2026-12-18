@@ -1,4 +1,4 @@
-# 📦 The Emotional Useless Box
+# The Emotional Useless Box
 A Useless Box with diverse "personalities", driven by an array of function pointers.
 ![Demo](Doc/Demo.gif)
 
