@@ -1,6 +1,6 @@
 # 📦 The Emotional Useless Box
 A Useless Box with diverse "personalities", driven by an array of function pointers.
-<video controls src="Product_Video.mp4" title="Title"></video>
+![Demo](Doc/Demo.gif)
 
 ## Introduction
 The Useless Box DIY project features a push-pull linkage mechanism enabling an active lid slam, combined with randomized behavioral scripts to express various emotional states (Normal, Angry, Shy, etc.).
@@ -19,7 +19,7 @@ The Useless Box DIY project features a push-pull linkage mechanism enabling an a
 - Case Material: 3mm Formex.
 
 ## Mechanical Blueprint
-![Case Blueprint](Formex_layout.png)
+![Case Blueprint](Doc/Formex_layout.png)
 
 ## Installation
 1. Clone this repository to your local machine.
