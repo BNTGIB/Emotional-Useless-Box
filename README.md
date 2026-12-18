@@ -1,6 +1,6 @@
 # The Emotional Useless Box
  
-**English** | [Tiếng Việt](README.vi.md)
+**English** | [Tiếng Việt](README-vi.md)
  
 A Useless Box with moods. Flip the switch and the box flips it back, but the harder you pester it, the angrier it gets.
  
