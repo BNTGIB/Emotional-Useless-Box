@@ -1,100 +1,132 @@
-# 📦 The Emotional Useless Box
-Một chiếc hộp vô dụng (Useless Box) nhưng có "tính cách" đa dạng, được điều khiển bằng mảng con trỏ hàm.
+# The Emotional Useless Box
+ 
+[English](README.md) | **Tiếng Việt**
+ 
+Một chiếc Useless Box có tính cách. Bạn bật công tắc, hộp sẽ tắt lại, nhưng bạn chọc càng nhiều thì nó càng nổi cáu.
+ 
 ![Demo](Doc/Demo.gif)
-
-##  Giới thiệu
-Dự án DIY Useless Box được thiết kế với cơ cấu thanh truyền (Push-Pull Linkage) cho phép nắp hộp đóng sập chủ động, kết hợp với các kịch bản phản hồi Ngaa để tạo ra nhiều trạng thái cảm xúc khác nhau.
-
-##  Tính năng (Features)
-- Cơ chế nắp chủ động bằng Servo độc lập.
-- Led RGB hiển thị trạng thái cảm xúc
-- Hệ thống trạng thái cảm xúc ngẫu nhiên (Bình thường, Tức giận, Rụt rè,...).
-
-##  Linh kiện Phần cứng (Hardware Requirements)
-- 1x Vi điều khiển (Arduino NANO).
-- 2x Micro Servo SG90.
-- 1x Công tắc gạt MTS 2 chế độ.
-- 1x Pin 18650 + Mạch sạc TP4056.
-- 1x Mạch tăng áp mini (cho Arduino).
-- Vật liệu vỏ: Formex 3mm.
-
-##  Bản vẽ Thiết kế Cơ khí
-![Case Blueprint](Formex_layout.png)
-
-##  Hướng dẫn Cài đặt (Installation)
-1. Clone repository này về máy.
-2. Mở file `.ino` bằng Arduino IDE.
-3. Đảm bảo đã cài đặt thư viện `Servo.h` (có sẵn trong IDE).
-4. Nạp code vào mạch.
-
-##  Lộ trình (TODO)
-- [x] Thiết kế kích thước vỏ hộp Formex.
-- [x] Đo và cắt Formex, tạo vỏ hôp.
-- [x] Xử lý phần cứng: hàn và nối linh kiện.
-- [x] Đưa linh kiện vào vỏ hộp và test các chức năng cơ bản.
-- [x] Viết Sourcode cơ bản và test.
-- [x] Hoàn thiện mảng các hàm (Function Pointers) cho kịch bản.
-
-##  Hardware Setup & Troubleshooting
-Trong quá trình thi công thực tế (cắt Formex, hàn mạch, đi dây), dự án đã gặp một số vấn đề vật lý và được xử lý bằng các kỹ thuật "hotfix" sau:
-
-### 1. Vật liệu và thẩm mỹ: Độ bền vật liệu không đảm bảo
-* **Vấn đề:** Khi cắt các miếng Formex theo bản thiết kế bản đầu, với miếng Formex 3mm thì phần đế 120x100mm trở nên quá mỏng manh, yếu ớt. Điều này cũng tương tự khi quan sát phần nắp gắn công tắc và 2 mặt bên trước-sau, nơi sẽ được lắp đặt các linh kiện.
-* **Giải pháp:** Dán đè thêm 1 tấm Formex lên các vị trí yếu, nâng độ dày thành 6mm. Đồng thời thay đổi thiết kế hộp rộng hơn, cho các mặt bên phủ che đi vết cắt phần đế để tăng tính thẩm mỹ.
-
-### 2. Cơ khí: Chống xoay công tắc MTS trên nền Formex
-* **Vấn đề:** Bề mặt Formex xốp mềm, nếu chỉ vặn đai ốc, lực gạt công tắc liên tục sẽ làm củ công tắc bị xoay tròn. 
-* **Giải pháp:** Áp dụng thứ tự lắp ráp ngược: `Vòng đệm răng cưa`  -> `Vòng đệm có ngàm phẳng` (mấu nhọn chĩa lên trên). Khi siết đai ốc, ngàm nhọn đâm và lún sâu vào Formex, tạo thành ngàm chống xoay hoàn hảo.
-
-### 3 Cứu hộ Phần cứng (Hardware Bypass): Hỏng pad mạch sạc TP4056
-* **Vấn đề:** Do thao tác hàn còn sơ sài, pad đồng `OUT -` trên mạch TP4056 bị tróc hoàn toàn.
-* **Giải pháp:** Quan sát phần đường mạch đồng nối với `OUT -`, rồi dùng vật sắc nhọn cạo nhẹ phần sơn phủ màu xanh ở vị trí bất kỳ trên đường mạch đó, lộ ra phần đồng sáng bóng, phần đó sẽ thay thế `OUT -` -> Hàn dây vào vị trí vừa cạo. Sau đó sử dụng keo UHU đổ phủ kín mối hàn (kỹ thuật Strain Relief) để khóa chặt dây vào bo mạch, tránh lực kéo vật lý làm rụng chân IC.
-
-### 4. Nạp code: Lỗi `not in sync: resp=0x00`
-* **Vấn đề:** Arduino IDE không thể giao tiếp với chip khi upload.
-* **Giải pháp:** Mạch Nano sử dụng bootloader phiên bản cũ. Khắc phục bằng cách chọn `Tools > Processor > ATmega328P (Old Bootloader)`.
-
-### 5. Phần mềm gánh Phần cứng: Hàn nhầm chân Switch
-* **Vấn đề:** Hàn nhầm dây vào chân phía trên thay vì chân dưới của công tắc gạt, dẫn đến logic vật lý bị ngược (gạt LÊN thì mạch hở, gạt XUỐNG thì mạch kín).
-* **Giải pháp:** Sử dụng điện trở nội kéo lên `INPUT_PULLUP` và đảo ngược logic trong code. Mạch hở = `HIGH` (Bật hộp), Mạch kín = `LOW` (Tắt hộp). Tránh việc phải rã hàn vật lý.
----
-
-## [Hardware Test Code](Hardware_Test/Hardware_Test.ino)
-
-## Project Structure & Modularization
-Dự án được tổ chức theo kiến trúc module hóa bằng cách chia nhỏ mã nguồn thành `3 tab`(files) chính trong Arduino IDE. Việc này giúp quản lý logic dễ dàng hơn, tách biệt giữa cấu hình phần cứng và kịch bản hành động.
-
-| Tab / File       |     Vai trò (Role)     | Chức năng chính                                                                                                                                    |
-| :--------------- | :--------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `UselessBox.ino` | **Director(Đạo diễn)** | Main logic, Loop & Setup, Function Pointer Array                                                                                                   |
-| `Hardware.ino`   | **Backstage(Hậu cần)** | Chứa các hàm giao tiếp trực tiếp với linh kiện như điều khiển LED RGB, đọc trạng thái Switch (công tắc) và điều khiển Servo.                       |
-| `Animations.ino` |  **Actor(Diễn viên)**  | Tập hợp tất cả các kịch bản "cảm xúc" của hộp (Angry, Shy, Troll, Normal...). Mỗi hàm trong này đại diện cho một tính cách khác nhau của thiết bị. |
-
-### Tại sao lại chia như vậy?
-- Dễ bảo trì: Khi muốn thêm một hành động mới (ví dụ: actionCrazy), mình chỉ cần viết thêm hàm vào tab Animations mà không làm rối loạn code xử lý phần cứng hay logic chính.
-
-- Tối ưu hóa học tập: Giúp làm quen với việc quản lý Variable Scope (biến toàn cục/cục bộ) và cách các file liên kết với nhau trong môi trường C/C++.
-
-- Clean Code: Giữ cho file chính luôn ngắn gọn, súc tích và dễ đọc.
-
-## Core Logic & Features
-Mình sẽ gọi chương trình của sản phẩm là "Box".
-
-### 1. Bộ máy cảm xúc (Cơ chế Stress)
-Khác với các Useless Box khác thể hiện cảm xúc ngẫu một cách đơn giản, sản phẩm của dự án này có thể theo dõi hành vi của người dùng, .
-
-- Box sử dụng biến `stressLevel` (0 đến 10), biến này sẽ tăng lên nếu công tắc bị gạt lại trong vòng 5 giây sau lần gạt trước.
-- Nếu được để yên, Box sẽ bình tĩnh lại và giảm dần `stressLevel` theo thời gian.
-
-### 2. Dynamic Action Selection
-Mảng con trỏ chứa nhiều hàm, mỗi hàm đều là một hành động gạt công tắc nhưng với đặc tính, mức độ phản ứng khác nhau(Normal, Angry, ...). Hàm `loop()` sẽ chọn chỉ số mảng, hay phản ứng dựa trên `stressLevel`.
-- Low stress: phản ứng cơ bản, chậm rãi.
-- High stress: Phản ứng mạnh hơn, nhanh hơn, nhiều bước, điên hơn.
-
-- **"Lạc mềm buộc chặt"**: Có 10% tỷ lệ để BOX thực hiện một hành động "nhẹ nhàng" khi đang ở High Stress, tiếng việt gọi là "Lạc mềm buộc chặt", bắt chước cảm xúc thất thường của con người.
-- **"Ánh mắt hình viên đạn"**: nếu BOX đang ở mức độ stress trung bình (`stressLevel >= 5`), thì sau khi thực hiện thao tác gạt cần và đóng nắp, sẽ có 33% tỷ lệ nó sẽ mở nắp để **"lườm"**, **"khè"** người dùng, mang tính cảnh cáo với (`Watch_Out_For_Me()`).
-
-### 3. Smooth Hardware Abstraction
-Để khiến chuyển động của servo trở nên tự nhiên hơn, thêm vào 2 hàm `finger(val, speed)` and `cover(val, speed)`. 
-- Thay vì chỉ chuyển động thẳng đến góc cần, 2 hàm này có thể tính toán góc hiên tại bằng `.read()` và dùng vòng lặp `for` để xoay đều dần đến vị trí, với tốc độ có thể điều chỉnh bằng tham số `speed`. Từ đó cho phép kiểm soát vị trí xoay mong muốn với tốc độ tuỳ ý.
-
+ 
+Mình làm nó hồi năm nhất đại học, với Arduino Nano, hai servo nhỏ và vỏ hộp cắt từ Formex 3 mm. Nắp hộp có servo riêng nên có thể đóng sầm hoặc hé ra nhìn bạn, và một bảng con trỏ hàm chứa các "tính cách" khác nhau của nó.
+ 
+## Tính năng
+ 
+- Tám hành vi, bốn bình tĩnh và bốn cáu kỉnh, lưu trong mảng con trỏ hàm.
+- Mức căng thẳng tăng khi bạn bật công tắc liên tục và giảm khi để yên.
+- LED RGB báo tâm trạng: xanh lá khi ngủ, vàng khi bình tĩnh, đỏ khi tức giận.
+- Nắp có servo riêng nên có thể đóng sầm, lơ lửng hoặc mở từ từ.
+- Chạy bằng pin sạc 18650.
+ 
+## Các hành vi
+ 
+| Hàm | Làm gì |
+| --- | --- |
+| `Normal0` | Nắp mở, dừng ngắn, ngón tay gạt công tắc. |
+| `Normal1` | Giống trên nhưng chờ đúng một giây. |
+| `Normal2` | Nắp mở chậm, rồi ngón tay thò ra chậm. |
+| `Normal3` | Nắp mở, chờ 2 giây, ngón tay lơ lửng gần công tắc rồi mới gạt. |
+| `Angry0` | Chờ một giây, đóng sầm nắp 3–6 lần, rồi mở ra và ngón tay gạt công tắc. |
+| `Angry1` | Gạt công tắc, rồi ngón tay giật giật tức giận 3–5 lần. |
+| `Angry2` | Mở chậm, chuyển đỏ, rồi gạt công tắc. |
+| `Angry3` | Đóng sầm, gạt, quay về ngủ, một giây sau quay lại gạt lần nữa rồi giật giật ngón tay. |
+| `Watch_Out_For_Me` | Sau khi hộp đã quay về ngủ: nắp hé ra một chút, nằm đó 2 giây để nhìn bạn chằm chằm, rồi đóng lại từ từ. |
+ 
+## Phần cứng
+ 
+| Linh kiện | Vai trò |
+| --- | --- |
+| Arduino Nano | Vi điều khiển |
+| 2× Micro Servo SG90 | Ngón tay (D9) và nắp (D10) |
+| 2x Tụ hoá 470 µF | Nối dây nguồn của 2 servor, chống sụt dòng làm reset arduino |
+| Công tắc gạt MTS 2 chiều | Công tắc để gạt (D2, `INPUT_PULLUP`) |
+| LED RGB | Báo tâm trạng (R / G / B nối D3 / D5 / D6) |
+| Pin 18650 + mạch TP4056 | Pin và sạc |
+| Mạch boost mini | Nâng điện áp pin lên 5 V |
+| Formex 3 mm | Vỏ hộp |
+ 
+### Vỏ hộp
+ 
+![Bản vẽ vỏ hộp](Doc/Formex_layout.png)
+ 
+## Cách hoạt động
+ 
+```mermaid
+flowchart LR
+    SW[Công tắc được bật] --> S[updateStress]
+    S --> P[Chọn hành vi theo mức căng thẳng]
+    P --> A[Chạy hành vi]
+    A --> Z[sleep: ngón tay và nắp về chỗ, LED xanh lá]
+    Z -- "căng thẳng 5+, 1/3 cơ hội" --> D[Watch_Out_For_Me]
+    D --> SW
+    Z --> SW
+```
+ 
+### Căng thẳng
+ 
+- Nếu công tắc bị bật lại trong vòng 5 giây sau khi hộp làm xong hành vi trước, mức căng thẳng tăng: 1 hoặc 2 nếu dưới 3 giây, còn lại tăng 1.
+- Sau một quãng nghỉ dài hơn, mức này giảm 1 cho mỗi 2 giây nghỉ. Giá trị được tính ở lần bật tiếp theo.
+- Mức căng thẳng nằm trong khoảng 0 đến 10.
+ 
+### Chọn hành vi
+ 
+Mảng hành vi được xếp từ bình tĩnh đến cáu kỉnh. Ở mỗi mức căng thẳng, hộp chọn ngẫu nhiên trong một "cửa sổ" của mảng, và cửa sổ này trượt dần về phía cáu kỉnh khi căng thẳng tăng:
+ 
+| Căng thẳng | Hành vi có thể chọn |
+| --- | --- |
+| 0–1 | `Normal0` – `Normal3` |
+| 2 | `Normal1` – `Normal3` |
+| 3 | `Normal1` – `Angry0` |
+| 4 | `Normal2` – `Angry0` |
+| 5 | `Normal2` – `Angry1` |
+| 6–7 | `Normal3` – `Angry1` |
+| 8–9 | `Angry0` – `Angry2` |
+| 10 | `Angry1` – `Angry3` |
+ 
+- **The Velvet Glove:** từ mức căng thẳng 9 trở lên, có 10 % cơ hội hộp chọn một hành vi nhẹ nhàng (`Normal0` – `Normal2`), để nó luôn khó đoán.
+- **The Death Stare:** từ mức 5 trở lên, sau khi hộp đã gạt công tắc và quay về ngủ, có một phần ba cơ hội nó hé nắp ra nhìn chằm chằm vào bạn (`Watch_Out_For_Me`).
+ 
+### Servo chuyển động mượt
+ 
+`finger(val, speed)` và `cover(val, speed)` không nhảy thẳng tới góc đích. Chúng đọc góc hiện tại rồi dịch từng bước trong vòng lặp, nên `speed` quyết định servo chạy nhanh hay chậm.
+ 
+### Cấu trúc mã
+ 
+Chương trình chia thành ba tab để tách chi tiết phần cứng khỏi mã hành vi:
+ 
+| File | Vai trò |
+| --- | --- |
+| `UselessBox.ino` | `setup()` và `loop()`, biến toàn cục, mảng con trỏ hàm. |
+| `HardWare.ino` | Hàm điều khiển LED và servo: `setRGB`, `finger`, `cover`, `sleep` và các chuyển động giận dữ. |
+| `Action.ino` | Các hành vi cảm xúc và `Watch_Out_For_Me`. |
+ 
+Muốn thêm một tâm trạng mới, mình chỉ viết một hàm trong `Action.ino` rồi thêm vào mảng.
+ 
+## Cài đặt
+ 
+1. Clone repo về máy.
+2. Mở thư mục chương trình bằng Arduino IDE (`UselessBox.ino`, `HardWare.ino` và `Action.ino` sẽ mở cùng nhau).
+3. Chọn board *Arduino Nano*. Nếu nạp báo lỗi `not in sync: resp=0x00`, chọn `Tools > Processor > ATmega328P (Old Bootloader)`.
+4. Nạp chương trình. `Servo.h` có sẵn trong IDE.
+ 
+### Code kiểm tra phần cứng
+ 
+[`Hardware_Test.ino`](Hardware_Test/Hardware_Test.ino) là toàn bộ chương trình gói trong một file. Hàm `loop()` chỉ chạy `Normal3`, phần tính căng thẳng đã được comment lại. Mình dùng nó để kiểm tra dây nối và góc servo trước khi thêm các tâm trạng. Đây là bản cũ hơn, nên một số giá trị (ví dụ góc `Touch` của ngón tay) khác với chương trình chính.
+ 
+Logic công tắc bị đảo do cách nối dây: gạt **lên** = hở mạch = `HIGH` = hộp hoạt động, gạt **xuống** = đóng mạch = `LOW` = hộp ngủ.
+ 
+## Những vấn đề mình gặp
+ 
+**Đế hộp quá yếu.** Đế 120×100 mm làm bằng Formex 3 mm dễ cong, mặt trước, mặt sau và nắp cũng vậy. Mình dán thêm một lớp để dày 6 mm, và nới rộng thiết kế để các tấm bên che đường cắt ở đế.
+ 
+**Công tắc cứ xoay.** Formex mềm nên chỉ siết đai ốc là không đủ. Mình xếp vòng đệm theo thứ tự: đệm răng, rồi đệm có chốt với răng hướng lên. Khi siết đai ốc, răng cắm vào Formex và giữ công tắc không xoay.
+ 
+**Bong mất một chân đồng trên TP4056.** Do thiếu kinh nghiệm hàn, chân `OUT−` bị bong ra. Mình cạo lớp sơn xanh trên đường mạch dẫn tới nó, hàn dây vào chỗ đồng lộ ra, rồi phủ keo UHU lên mối hàn để kéo dây cũng không làm rách mạch.
+ 
+**Nạp code báo `not in sync: resp=0x00`.** Nano của mình dùng bootloader cũ. Chọn `ATmega328P (Old Bootloader)` là hết.
+ 
+**Hàn dây công tắc nhầm cực.** Logic bị đảo, nên thay vì gỡ hàn lại, mình dùng `INPUT_PULLUP` và đảo logic trong code: hở mạch = `HIGH` = hoạt động, đóng mạch = `LOW` = ngủ.
+ 
+## Hạn chế và hướng phát triển
+ 
+- Các hành vi dùng `delay()` nên công tắc không được đọc trong lúc hành vi đang chạy. Viết lại thành máy trạng thái dùng `millis()` sẽ giúp hộp phản ứng ngay giữa chừng.
+- Có thể tạo thêm nhiều hành vi mới khi có ý tưởng
+ 
