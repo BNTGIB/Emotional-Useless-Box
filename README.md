@@ -4,7 +4,7 @@
  
 A Useless Box with moods. Flip the switch and the box flips it back, but the harder you pester it, the angrier it gets.
  
-![Demo](Doc/Demo.gif)
+![Demo](Useless-Box/Doc/Demo.gif)
  
 This was built in my first year at university with an Arduino Nano, two micro servos and a case cut from 3 mm Formex. A lid driven by its own servo lets the box slam shut or peek out at you, and a table of function pointers holds its different "personalities".
  
